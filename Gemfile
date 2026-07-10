@@ -28,7 +28,7 @@ gem 'stripe', '~> 12.0'
 gem 'simple_form'
 
 # Pagination
-gem 'pagy', '~> 9.0'
+gem 'pagy', '~> 43.6'
 
 # SEO-friendly URLs
 gem 'friendly_id', '~> 5.5'
