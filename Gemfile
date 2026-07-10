@@ -31,7 +31,7 @@ gem 'simple_form'
 gem 'pagy', '~> 9.0'
 
 # SEO-friendly URLs
-gem 'friendly_id', '~> 5.5'
+gem 'friendly_id', '~> 5.7'
 
 # Storage
 gem 'aws-sdk-s3', require: false
