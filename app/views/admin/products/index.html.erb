@@ -1,0 +1,124 @@
+<% content_for :title, 'Productos' %>
+<% content_for :page_title, 'Gestión de Productos' %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="text-brown mb-0" style="font-family:'Playfair Display',serif;">Productos</h4>
+  <%= link_to new_admin_product_path, class: 'btn btn-gold' do %>
+    <i class="bi bi-plus-lg me-2"></i>Nuevo producto
+  <% end %>
+</div>
+
+<!-- Filters -->
+<div class="card border-sand shadow-sm mb-4">
+  <div class="card-body py-3">
+    <%= form_with url: admin_products_path, method: :get, local: true, class: 'row g-2 align-items-end' do |f| %>
+      <div class="col-md-4">
+        <%= f.text_field :q, value: params[:q], placeholder: 'Buscar por nombre...',
+                         class: 'form-control form-control-sm' %>
+      </div>
+      <div class="col-md-3">
+        <%= f.collection_select :category_id, @categories, :id, :name,
+                                { include_blank: 'Todas las categorías', selected: params[:category_id] },
+                                { class: 'form-select form-select-sm' } %>
+      </div>
+      <div class="col-md-2">
+        <%= f.select :active, [['Todos', ''], ['Activos', '1'], ['Inactivos', '0']],
+                     { selected: params[:active] },
+                     { class: 'form-select form-select-sm' } %>
+      </div>
+      <div class="col-auto">
+        <%= f.submit 'Filtrar', class: 'btn btn-gold btn-sm' %>
+        <%= link_to 'Limpiar', admin_products_path, class: 'btn btn-outline-secondary btn-sm' %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card border-sand shadow-sm">
+  <div class="card-body p-0">
+    <% if @products.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-cream">
+            <tr class="small text-olive">
+              <th class="ps-3">Imagen</th>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th class="text-end pe-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @products.each do |product| %>
+              <tr>
+                <td class="ps-3">
+                  <% if product.images.attached? %>
+                    <%= image_tag url_for(product.images.first),
+                                  style: 'width:50px;height:50px;object-fit:cover;border-radius:6px;',
+                                  alt: product.name %>
+                  <% else %>
+                    <div class="bg-sand rounded d-flex align-items-center justify-content-center"
+                         style="width:50px;height:50px;">
+                      <i class="bi bi-image text-muted opacity-25"></i>
+                    </div>
+                  <% end %>
+                </td>
+                <td>
+                  <p class="fw-semibold text-brown mb-0 small"><%= product.name %></p>
+                  <small class="text-olive"><%= product.category&.name || '—' %></small>
+                  <% if product.featured? %>
+                    <span class="badge bg-sand text-gold border border-sand ms-1 small">Destacado</span>
+                  <% end %>
+                </td>
+                <td class="small fw-semibold text-brown"><%= product.formatted_price %></td>
+                <td>
+                  <span class="small <%= product.stock <= 5 ? 'text-danger fw-semibold' : 'text-olive' %>">
+                    <%= product.stock %> uds.
+                  </span>
+                </td>
+                <td>
+                  <% if product.active? %>
+                    <span class="badge badge-paid">Activo</span>
+                  <% else %>
+                    <span class="badge bg-secondary">Inactivo</span>
+                  <% end %>
+                </td>
+                <td class="text-end pe-3">
+                  <div class="btn-group btn-group-sm">
+                    <%= link_to edit_admin_product_path(product), class: 'btn btn-outline-gold' do %>
+                      <i class="bi bi-pencil"></i>
+                    <% end %>
+                    <%= button_to toggle_active_admin_product_path(product), method: :post,
+                                  class: "btn btn-sm #{product.active? ? 'btn-outline-secondary' : 'btn-outline-success'}",
+                                  title: product.active? ? 'Desactivar' : 'Activar' do %>
+                      <i class="bi bi-<%= product.active? ? 'eye-slash' : 'eye' %>"></i>
+                    <% end %>
+                    <%= button_to admin_product_path(product), method: :delete,
+                                  class: 'btn btn-outline-danger',
+                                  data: { turbo_confirm: "¿Eliminar '#{product.name}'? Esta acción no se puede deshacer." } do %>
+                      <i class="bi bi-trash"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if @pagy.pages > 1 %>
+        <div class="p-3 border-top border-sand d-flex justify-content-center">
+          <%== pagy_bootstrap_nav(@pagy) %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-5 text-olive">
+        <i class="bi bi-box-seam fs-2 opacity-25 d-block mb-2"></i>
+        No hay productos.<br>
+        <%= link_to 'Crea el primero', new_admin_product_path, class: 'btn btn-sm btn-gold mt-2' %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: 'Lato', Arial, sans-serif; background: #F5F0E8; margin: 0; padding: 20px; }
+    .container { max-width: 580px; margin: 0 auto; background: #FDFAF5; border-radius: 12px; overflow: hidden; }
+    .header { background: #5A4A3A; padding: 30px; text-align: center; }
+    .header h1 { font-family: Georgia, serif; font-style: italic; color: #C9A876; font-size: 2rem; margin: 0; }
+    .body { padding: 30px; }
+    h2 { color: #5A4A3A; font-family: Georgia, serif; }
+    p { color: #7A7A5A; line-height: 1.6; }
+    .order-box { background: #F5F0E8; border: 1px solid #E8D4B0; border-radius: 8px; padding: 20px; margin: 20px 0; }
+    .item-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #E8D4B0; font-size: 0.9rem; }
+    .total-row { display: flex; justify-content: space-between; padding: 10px 0 0; font-weight: bold; color: #5A4A3A; }
+    .btn { display: inline-block; background: #C9A876; color: white; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: bold; margin: 10px 0; }
+    .footer { background: #5A4A3A; padding: 20px; text-align: center; color: rgba(255,255,255,0.6); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Vrooma</h1>
+    </div>
+    <div class="body">
+      <h2>¡Gracias por tu compra!</h2>
+      <p>Hola <%= @order.contact_name %>, recibimos tu pedido y lo estamos preparando con amor. 🌿</p>
+
+      <div class="order-box">
+        <p style="margin:0 0 10px; font-weight:bold; color:#5A4A3A;">
+          Pedido <%= @order.number %>
+        </p>
+        <% @order.order_items.includes(:product).each do |item| %>
+          <div class="item-row">
+            <span><%= item.product.name %> × <%= item.quantity %></span>
+            <span style="color:#C9A876; font-weight:bold;"><%= item.formatted_subtotal %> COP</span>
+          </div>
+        <% end %>
+        <div class="total-row">
+          <span>Total</span>
+          <span style="color:#C9A876;"><%= @order.formatted_total %> COP</span>
+        </div>
+      </div>
+
+      <p>
+        <strong style="color:#5A4A3A;">Dirección de envío:</strong><br>
+        <%= @order.shipping_address %><br>
+        <%= @order.shipping_city %>, <%= @order.shipping_state %>
+      </p>
+
+      <div style="text-align:center; margin: 20px 0;">
+        <%= link_to 'Ver detalle de mi pedido', order_url(@order.secure_token, host: ENV.fetch('APP_HOST', 'localhost:3000')), class: 'btn' %>
+      </div>
+
+      <p style="font-size:0.85rem;">
+        Te notificaremos cuando tu pedido sea enviado. Cualquier pregunta, escríbenos a
+        <a href="mailto:hola@vrooma.co" style="color:#C9A876;">hola@vrooma.co</a>
+      </p>
+    </div>
+    <div class="footer">
+      © <%= Time.current.year %> Vrooma — Hecho con 🌿 en Colombia
+    </div>
+  </div>
+</body>
+</html>

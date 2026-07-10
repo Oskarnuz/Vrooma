@@ -1,0 +1,138 @@
+<% content_for :title, @product.name %>
+
+<div class="container py-5">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><%= link_to 'Inicio', root_path %></li>
+      <li class="breadcrumb-item"><%= link_to 'Productos', products_path %></li>
+      <% if @product.category %>
+        <li class="breadcrumb-item"><%= link_to @product.category.name, products_path(category_id: @product.category_id) %></li>
+      <% end %>
+      <li class="breadcrumb-item active"><%= @product.name %></li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <!-- Images -->
+    <div class="col-lg-6">
+      <% if @product.images.attached? %>
+        <!-- Main image -->
+        <div class="mb-3 rounded-3 overflow-hidden border border-sand bg-sand"
+             style="aspect-ratio:1/1;">
+          <%= image_tag url_for(@product.images.first),
+                        alt: @product.name,
+                        class: 'w-100 h-100',
+                        style: 'object-fit:cover;',
+                        id: 'main-product-image' %>
+        </div>
+        <!-- Thumbnails -->
+        <% if @product.images.count > 1 %>
+          <div class="d-flex gap-2 flex-wrap">
+            <% @product.images.each_with_index do |img, i| %>
+              <div class="rounded-2 overflow-hidden border border-sand cursor-pointer"
+                   style="width:70px; height:70px;"
+                   onclick="document.getElementById('main-product-image').src='<%= url_for(img) %>'">
+                <%= image_tag url_for(img), alt: "Vista #{i+1}",
+                              style: 'width:70px;height:70px;object-fit:cover;' %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="rounded-3 bg-sand d-flex align-items-center justify-content-center border border-sand"
+             style="aspect-ratio:1/1;">
+          <i class="bi bi-image text-muted" style="font-size:4rem; opacity:0.2;"></i>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Product info -->
+    <div class="col-lg-6">
+      <% if @product.category %>
+        <span class="badge bg-sand text-olive border border-sand mb-2"><%= @product.category.name %></span>
+      <% end %>
+
+      <h1 class="h2 text-brown mb-2" style="font-family:'Playfair Display',serif;">
+        <%= @product.name %>
+      </h1>
+
+      <p class="fs-4 fw-bold text-gold mb-3"><%= @product.formatted_price %> COP</p>
+
+      <% if @product.description.present? %>
+        <p class="text-olive lh-lg mb-4"><%= simple_format(@product.description) %></p>
+      <% end %>
+
+      <!-- Stock status -->
+      <div class="mb-4">
+        <% if @product.in_stock? %>
+          <span class="text-success small fw-semibold">
+            <i class="bi bi-check-circle me-1"></i>Disponible
+            <% if @product.stock <= 5 %>
+              — <span class="text-danger">¡Solo <%= @product.stock %> unidades!</span>
+            <% end %>
+          </span>
+        <% else %>
+          <span class="text-danger small fw-semibold">
+            <i class="bi bi-x-circle me-1"></i>Agotado
+          </span>
+        <% end %>
+      </div>
+
+      <!-- Add to cart -->
+      <% if @product.in_stock? %>
+        <%= form_with url: cart_items_path, method: :post, local: true, class: 'mb-4' do |f| %>
+          <%= f.hidden_field :product_id, value: @product.id %>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <label class="fw-semibold text-brown small">Cantidad:</label>
+            <%= f.number_field :quantity, value: 1, min: 1,
+                               max: [@product.stock, 10].min,
+                               class: 'form-control text-center fw-semibold',
+                               style: 'width:80px;' %>
+          </div>
+          <%= f.submit 'Agregar al carrito', class: 'btn btn-gold btn-lg w-100 mb-2' %>
+        <% end %>
+        <%= link_to cart_path, class: 'btn btn-outline-gold w-100' do %>
+          <i class="bi bi-bag me-2"></i>Ver carrito
+        <% end %>
+      <% else %>
+        <button class="btn btn-secondary btn-lg w-100" disabled>Agotado</button>
+      <% end %>
+
+      <!-- Shipping info -->
+      <div class="mt-4 p-3 bg-cream rounded-3 border border-sand">
+        <div class="d-flex gap-3 small text-olive">
+          <div><i class="bi bi-truck me-1 text-gold"></i>Envío a todo Colombia</div>
+          <div><i class="bi bi-shield-check me-1 text-gold"></i>Pago seguro</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related products -->
+  <% if @related.any? %>
+    <hr class="divider-boho mt-5">
+    <h2 class="section-title mb-4 mt-5">También te puede gustar</h2>
+    <div class="row row-cols-2 row-cols-md-4 g-4">
+      <% @related.each do |product| %>
+        <div class="col">
+          <%= link_to product_path(product.slug), class: 'product-card h-100' do %>
+            <div class="product-img-wrapper">
+              <% if product.images.attached? %>
+                <%= image_tag url_for(product.images.first), alt: product.name, loading: 'lazy' %>
+              <% else %>
+                <div class="d-flex align-items-center justify-content-center h-100 bg-sand">
+                  <i class="bi bi-image text-muted fs-1 opacity-25"></i>
+                </div>
+              <% end %>
+            </div>
+            <div class="p-3">
+              <p class="product-name mb-1"><%= product.name %></p>
+              <p class="product-price mb-0"><%= product.formatted_price %> COP</p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

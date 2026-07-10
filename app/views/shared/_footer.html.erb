@@ -1,0 +1,64 @@
+<footer class="footer-vrooma mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Brand -->
+      <div class="col-lg-4">
+        <span class="footer-brand d-block mb-2">Vrooma</span>
+        <p class="small opacity-75" style="max-width: 280px;">
+          Productos de hogar con estilo elegante. Diseñados con amor para transformar tu espacio en un refugio.
+        </p>
+      </div>
+
+      <!-- Links -->
+      <div class="col-6 col-lg-2">
+        <h6>Tienda</h6>
+        <ul class="list-unstyled mb-0">
+          <li class="mb-1"><%= link_to 'Todos los productos', products_path %></li>
+          <% Category.active.ordered.limit(5).each do |cat| %>
+            <li class="mb-1"><%= link_to cat.name, products_path(category_id: cat.id) %></li>
+          <% end %>
+        </ul>
+      </div>
+
+      <!-- Account -->
+      <div class="col-6 col-lg-2">
+        <h6>Mi cuenta</h6>
+        <ul class="list-unstyled mb-0">
+          <% if user_signed_in? %>
+            <li class="mb-1"><%= link_to 'Mis pedidos', account_orders_path %></li>
+            <li class="mb-1"><%= link_to 'Mi perfil',   account_profile_path %></li>
+          <% else %>
+            <li class="mb-1"><%= link_to 'Iniciar sesión', new_user_session_path %></li>
+            <li class="mb-1"><%= link_to 'Registrarse',    new_user_registration_path %></li>
+          <% end %>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div class="col-lg-4">
+        <h6>Contacto</h6>
+        <ul class="list-unstyled mb-0 small">
+          <li class="mb-2">
+            <i class="bi bi-envelope me-2 text-gold"></i>
+            <a href="mailto:hola@vrooma.co">hola@vrooma.co</a>
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-whatsapp me-2 text-gold"></i>
+            <a href="https://wa.me/57XXXXXXXXXX" target="_blank">WhatsApp</a>
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-instagram me-2 text-gold"></i>
+            <a href="#" target="_blank">@vrooma.co</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="footer-divider">
+    <div class="row align-items-center">
+      <div class="col text-center">
+        <small class="opacity-50">© <%= Time.current.year %> Vrooma. Hecho con 🌿 en Colombia.</small>
+      </div>
+    </div>
+  </div>
+</footer>

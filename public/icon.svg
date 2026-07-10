@@ -1,0 +1,15 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo circular espresso oscuro -->
+  <circle cx="32" cy="32" r="32" fill="#2E1B0E"/>
+  <!-- Aro dorado decorativo -->
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#C99030" stroke-width="1.5" opacity="0.6"/>
+  <!-- V italic en dorado -->
+  <text x="32" y="46"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="38"
+        font-weight="600"
+        font-style="italic"
+        fill="#C99030"
+        text-anchor="middle"
+        letter-spacing="-1">V</text>
+</svg>

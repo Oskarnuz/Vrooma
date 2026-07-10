@@ -1,0 +1,113 @@
+<%= form_with model: [:admin, product], local: true, html: { enctype: 'multipart/form-data' } do |f| %>
+  <% if product.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% product.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <!-- Left column -->
+    <div class="col-lg-8">
+      <div class="card border-sand shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-semibold text-brown mb-3">Información básica</h6>
+
+          <div class="mb-3">
+            <%= f.label :name, 'Nombre del producto *', class: 'form-label small fw-semibold text-brown' %>
+            <%= f.text_field :name, class: 'form-control', required: true %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :description, 'Descripción', class: 'form-label small fw-semibold text-brown' %>
+            <%= f.text_area :description, class: 'form-control', rows: 4 %>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <%= f.label :price, 'Precio (COP) *', class: 'form-label small fw-semibold text-brown' %>
+              <div class="input-group">
+                <span class="input-group-text bg-cream border-sand small">$</span>
+                <%= f.number_field :price, class: 'form-control', min: 0, required: true %>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <%= f.label :stock, 'Stock *', class: 'form-label small fw-semibold text-brown' %>
+              <%= f.number_field :stock, class: 'form-control', min: 0, required: true %>
+            </div>
+            <div class="col-md-4">
+              <%= f.label :position, 'Posición', class: 'form-label small fw-semibold text-brown' %>
+              <%= f.number_field :position, class: 'form-control', min: 0 %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="card border-sand shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-semibold text-brown mb-3">Imágenes</h6>
+
+          <% if product.persisted? && product.images.attached? %>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <% product.images.each do |img| %>
+                <div class="position-relative rounded-2 overflow-hidden border border-sand"
+                     style="width:80px;height:80px;">
+                  <%= image_tag url_for(img), style: 'width:80px;height:80px;object-fit:cover;',
+                                alt: 'Imagen producto' %>
+                </div>
+              <% end %>
+            </div>
+            <small class="text-olive d-block mb-2">
+              Sube nuevas imágenes para reemplazar las actuales.
+            </small>
+          <% end %>
+
+          <%= f.file_field :images, multiple: true, accept: 'image/*',
+                           class: 'form-control', id: 'product_images' %>
+          <small class="text-olive">JPG, PNG, WEBP. Puedes subir múltiples imágenes.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="col-lg-4">
+      <div class="card border-sand shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-semibold text-brown mb-3">Organización</h6>
+
+          <div class="mb-3">
+            <%= f.label :category_id, 'Categoría', class: 'form-label small fw-semibold text-brown' %>
+            <%= f.collection_select :category_id, @categories, :id, :name,
+                                    { include_blank: '— Sin categoría —' },
+                                    { class: 'form-select' } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-sand shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-semibold text-brown mb-3">Visibilidad</h6>
+
+          <div class="form-check form-switch mb-2">
+            <%= f.check_box :active, class: 'form-check-input', role: 'switch', id: 'product_active' %>
+            <%= f.label :active, 'Producto activo', class: 'form-check-label small fw-semibold text-brown' %>
+          </div>
+          <div class="form-check form-switch">
+            <%= f.check_box :featured, class: 'form-check-input', role: 'switch', id: 'product_featured' %>
+            <%= f.label :featured, 'Mostrar en destacados', class: 'form-check-label small fw-semibold text-brown' %>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <%= f.submit product.new_record? ? 'Crear producto' : 'Guardar cambios',
+                     class: 'btn btn-gold btn-lg' %>
+        <%= link_to 'Cancelar', admin_products_path, class: 'btn btn-outline-secondary' %>
+      </div>
+    </div>
+  </div>
+<% end %>

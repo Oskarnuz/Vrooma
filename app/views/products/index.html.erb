@@ -1,0 +1,112 @@
+<% content_for :title, 'Productos' %>
+
+<div class="container py-5">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><%= link_to 'Inicio', root_path %></li>
+      <li class="breadcrumb-item active">Productos</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Sidebar filters -->
+    <div class="col-lg-3 d-none d-lg-block">
+      <div class="card border-sand shadow-sm">
+        <div class="card-body">
+          <h6 class="fw-semibold text-brown mb-3">
+            <i class="bi bi-funnel me-2 text-gold"></i>Filtrar
+          </h6>
+
+          <%= form_with url: products_path, method: :get, local: true do |f| %>
+            <!-- Search -->
+            <div class="mb-3">
+              <%= f.text_field :q, value: params[:q], placeholder: 'Buscar producto...',
+                               class: 'form-control form-control-sm' %>
+            </div>
+
+            <!-- Categories -->
+            <div class="mb-3">
+              <p class="small fw-semibold text-olive mb-2">Categoría</p>
+              <div class="d-flex flex-column gap-1">
+                <%= link_to 'Todas', products_path,
+                            class: "text-decoration-none small #{params[:category_id].blank? ? 'text-gold fw-semibold' : 'text-brown'}" %>
+                <% @categories.each do |cat| %>
+                  <%= link_to cat.name, products_path(category_id: cat.id, q: params[:q]),
+                              class: "text-decoration-none small #{params[:category_id] == cat.id.to_s ? 'text-gold fw-semibold' : 'text-brown'}" %>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- In stock -->
+            <div class="mb-3">
+              <div class="form-check">
+                <%= f.check_box :in_stock, checked: params[:in_stock], class: 'form-check-input' %>
+                <%= f.label :in_stock, 'Solo disponibles', class: 'form-check-label small' %>
+              </div>
+            </div>
+
+            <%= f.hidden_field :category_id, value: params[:category_id] %>
+            <%= f.submit 'Aplicar', class: 'btn btn-gold btn-sm w-100' %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products grid -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h4 text-brown mb-0">
+            <%= @selected_category ? @selected_category.name : 'Todos los productos' %>
+          </h1>
+          <small class="text-olive"><%= @pagy.count %> productos encontrados</small>
+        </div>
+      </div>
+
+      <% if @products.any? %>
+        <div class="row row-cols-2 row-cols-md-3 g-4">
+          <% @products.each do |product| %>
+            <div class="col">
+              <%= link_to product_path(product.slug), class: 'product-card h-100' do %>
+                <div class="product-img-wrapper">
+                  <% if product.images.attached? %>
+                    <%= image_tag url_for(product.images.first), alt: product.name, loading: 'lazy' %>
+                  <% else %>
+                    <div class="d-flex align-items-center justify-content-center h-100 bg-sand">
+                      <i class="bi bi-image text-muted fs-1 opacity-25"></i>
+                    </div>
+                  <% end %>
+                  <% unless product.in_stock? %>
+                    <span class="badge bg-secondary position-absolute top-0 end-0 m-2">Agotado</span>
+                  <% end %>
+                </div>
+                <div class="p-3">
+                  <p class="product-name mb-1"><%= product.name %></p>
+                  <% if product.category %>
+                    <p class="text-olive small mb-1"><%= product.category.name %></p>
+                  <% end %>
+                  <p class="product-price mb-0"><%= product.formatted_price %> COP</p>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Pagination -->
+        <% if @pagy.pages > 1 %>
+          <nav class="mt-5 d-flex justify-content-center" aria-label="Paginación">
+            <%== pagy_bootstrap_nav(@pagy) %>
+          </nav>
+        <% end %>
+      <% else %>
+        <div class="text-center py-5">
+          <i class="bi bi-search fs-1 text-gold opacity-50 d-block mb-3"></i>
+          <h5 class="text-brown">No encontramos productos</h5>
+          <p class="text-olive">Prueba con otros filtros o busca algo diferente.</p>
+          <%= link_to 'Ver todos', products_path, class: 'btn btn-outline-gold' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,4 @@
+<% content_for :title, "Editar: #{@category.name}" %>
+<% content_for :page_title, "Editar Categoría" %>
+<div class="mb-4"><%= link_to admin_categories_path, class: 'btn btn-outline-secondary btn-sm' do %><i class="bi bi-arrow-left me-1"></i> Volver<% end %></div>
+<%= render 'form', category: @category %>

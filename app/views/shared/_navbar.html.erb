@@ -1,0 +1,72 @@
+<nav class="navbar navbar-vrooma navbar-expand-lg sticky-top">
+  <div class="container">
+    <%= link_to root_path, class: 'navbar-brand' do %>
+      Vrooma
+    <% end %>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <!-- Categories nav -->
+      <ul class="navbar-nav me-auto gap-1">
+        <%= link_to "Todos los productos", products_path, class: "nav-link #{current_page?(products_path) ? 'active' : ''}" %>
+        <% Category.active.ordered.each do |cat| %>
+          <%= link_to cat.name, products_path(category_id: cat.id), class: "nav-link" %>
+        <% end %>
+      </ul>
+
+      <!-- Right side actions -->
+      <div class="d-flex align-items-center gap-3">
+        <!-- Search -->
+        <%= form_with url: products_path, method: :get, class: 'd-none d-lg-flex', local: true do |f| %>
+          <div class="input-group input-group-sm">
+            <%= f.text_field :q, placeholder: 'Buscar...', class: 'form-control border-sand',
+                             style: 'width:160px; background:#FDFAF5;' %>
+            <button class="btn btn-outline-secondary btn-sm px-2" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        <% end %>
+
+        <!-- Cart -->
+        <%= link_to cart_path, class: 'nav-link cart-icon px-2' do %>
+          <i class="bi bi-bag fs-5 text-brown"></i>
+          <% if cart_count > 0 %>
+            <span class="cart-badge"><%= cart_count %></span>
+          <% end %>
+        <% end %>
+
+        <!-- User menu -->
+        <% if user_signed_in? %>
+          <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-1"
+               data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle fs-5"></i>
+              <span class="d-none d-lg-inline text-brown fw-medium small">
+                <%= current_user.first_name %>
+              </span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end border-sand shadow-sm">
+              <% if current_user.admin? %>
+                <li><%= link_to '<i class="bi bi-speedometer2 me-2"></i>Panel Admin'.html_safe, admin_root_path, class: 'dropdown-item text-gold fw-semibold' %></li>
+                <li><hr class="dropdown-divider"></li>
+              <% end %>
+              <li><%= link_to '<i class="bi bi-bag me-2"></i>Mis pedidos'.html_safe, account_orders_path, class: 'dropdown-item' %></li>
+              <li><%= link_to '<i class="bi bi-person me-2"></i>Mi perfil'.html_safe, account_profile_path, class: 'dropdown-item' %></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><%= link_to '<i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión'.html_safe, destroy_user_session_path, data: { turbo_method: :delete }, class: 'dropdown-item text-danger' %></li>
+            </ul>
+          </div>
+        <% else %>
+          <div class="d-flex gap-2">
+            <%= link_to 'Iniciar sesión', new_user_session_path, class: 'btn btn-sm btn-outline-gold' %>
+            <%= link_to 'Registrarse',    new_user_registration_path, class: 'btn btn-sm btn-gold' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,58 @@
+<% content_for :title, 'Categorías' %>
+<% content_for :page_title, 'Categorías' %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="text-brown mb-0" style="font-family:'Playfair Display',serif;">Categorías</h4>
+  <%= link_to new_admin_category_path, class: 'btn btn-gold' do %>
+    <i class="bi bi-plus-lg me-2"></i>Nueva categoría
+  <% end %>
+</div>
+
+<div class="card border-sand shadow-sm">
+  <div class="card-body p-0">
+    <% if @categories.any? %>
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-cream">
+          <tr class="small text-olive">
+            <th class="ps-3">Nombre</th>
+            <th>Productos</th>
+            <th>Posición</th>
+            <th>Estado</th>
+            <th class="text-end pe-3">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @categories.each do |cat| %>
+            <tr>
+              <td class="ps-3 fw-semibold text-brown small"><%= cat.name %></td>
+              <td class="small text-olive"><%= cat.products.count %></td>
+              <td class="small text-olive"><%= cat.position %></td>
+              <td>
+                <span class="badge <%= cat.active? ? 'badge-paid' : 'bg-secondary' %>">
+                  <%= cat.active? ? 'Activa' : 'Inactiva' %>
+                </span>
+              </td>
+              <td class="text-end pe-3">
+                <div class="btn-group btn-group-sm">
+                  <%= link_to edit_admin_category_path(cat), class: 'btn btn-outline-gold' do %>
+                    <i class="bi bi-pencil"></i>
+                  <% end %>
+                  <%= button_to admin_category_path(cat), method: :delete,
+                                class: 'btn btn-outline-danger',
+                                data: { turbo_confirm: "¿Eliminar la categoría '#{cat.name}'?" } do %>
+                    <i class="bi bi-trash"></i>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="text-center py-5 text-olive">
+        <i class="bi bi-tags fs-2 opacity-25 d-block mb-2"></i>
+        No hay categorías. <%= link_to 'Crea la primera', new_admin_category_path, class: 'text-gold' %>
+      </div>
+    <% end %>
+  </div>
+</div>

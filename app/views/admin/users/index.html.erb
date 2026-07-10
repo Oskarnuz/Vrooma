@@ -1,0 +1,56 @@
+<% content_for :title, 'Usuarios' %>
+<% content_for :page_title, 'Usuarios' %>
+
+<div class="mb-4">
+  <%= form_with url: admin_users_path, method: :get, local: true, class: 'row g-2' do |f| %>
+    <div class="col-md-4">
+      <%= f.text_field :q, value: params[:q], placeholder: 'Buscar por email o nombre...',
+                       class: 'form-control form-control-sm' %>
+    </div>
+    <div class="col-auto">
+      <%= f.submit 'Buscar', class: 'btn btn-gold btn-sm' %>
+    </div>
+  <% end %>
+</div>
+
+<div class="card border-sand shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-cream">
+          <tr class="small text-olive">
+            <th class="ps-3">Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Pedidos</th>
+            <th>Registro</th>
+            <th class="text-end pe-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td class="ps-3 fw-semibold text-brown small"><%= user.full_name %></td>
+              <td class="small text-olive"><%= user.email %></td>
+              <td>
+                <span class="badge <%= user.admin? ? 'badge-shipped' : 'bg-sand text-olive border border-sand' %>">
+                  <%= user.admin? ? 'Admin' : 'Cliente' %>
+                </span>
+              </td>
+              <td class="small text-olive"><%= user.orders.count %></td>
+              <td class="small text-olive"><%= user.created_at.strftime('%d/%m/%Y') %></td>
+              <td class="text-end pe-3">
+                <%= link_to 'Ver', admin_user_path(user), class: 'btn btn-sm btn-outline-gold' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if @pagy.pages > 1 %>
+      <div class="p-3 border-top border-sand d-flex justify-content-center">
+        <%== pagy_bootstrap_nav(@pagy) %>
+      </div>
+    <% end %>
+  </div>
+</div>

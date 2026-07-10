@@ -1,0 +1,109 @@
+<% content_for :title, 'Mi Carrito' %>
+
+<div class="container py-5" style="max-width:900px;">
+  <h1 class="h3 text-brown mb-4" style="font-family:'Playfair Display',serif;">
+    <i class="bi bi-bag me-2 text-gold"></i>Mi Carrito
+  </h1>
+
+  <% if @cart_items.any? %>
+    <div class="row g-4">
+      <!-- Cart items -->
+      <div class="col-lg-8">
+        <div class="card border-sand shadow-sm">
+          <div class="card-body p-4">
+            <% @cart_items.each do |item| %>
+              <div class="cart-item-row d-flex gap-3 align-items-start">
+                <!-- Image -->
+                <div class="rounded-2 overflow-hidden flex-shrink-0 bg-sand"
+                     style="width:80px; height:80px;">
+                  <% if item.product.images.attached? %>
+                    <%= image_tag url_for(item.product.images.first),
+                                  alt: item.product.name,
+                                  style: 'width:80px;height:80px;object-fit:cover;' %>
+                  <% else %>
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                      <i class="bi bi-image text-muted opacity-25 fs-4"></i>
+                    </div>
+                  <% end %>
+                </div>
+
+                <!-- Info -->
+                <div class="flex-grow-1">
+                  <p class="fw-semibold text-brown mb-0"><%= item.product.name %></p>
+                  <% if item.variant_name.present? %>
+                    <small class="text-olive"><%= item.variant_name %></small>
+                  <% end %>
+                  <p class="text-gold fw-bold mb-1"><%= item.product.formatted_price %> COP</p>
+
+                  <div class="d-flex align-items-center gap-2">
+                    <%= form_with url: cart_item_path(item), method: :patch, local: true, class: 'd-inline' do |f| %>
+                      <%= f.number_field :quantity, value: item.quantity, min: 0, max: 10,
+                                         class: 'form-control form-control-sm text-center',
+                                         style: 'width:65px;',
+                                         onchange: 'this.form.submit()' %>
+                    <% end %>
+                    <%= button_to cart_item_path(item), method: :delete,
+                                  class: 'btn btn-link text-danger p-0 small',
+                                  form: { class: 'd-inline' } do %>
+                      <i class="bi bi-trash"></i>
+                    <% end %>
+                  </div>
+                </div>
+
+                <!-- Subtotal -->
+                <div class="text-end flex-shrink-0">
+                  <p class="fw-bold text-brown mb-0"><%= format_cop(item.subtotal) %> COP</p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <%= link_to products_path, class: 'btn btn-outline-gold mt-3' do %>
+          <i class="bi bi-arrow-left me-2"></i>Seguir comprando
+        <% end %>
+      </div>
+
+      <!-- Summary -->
+      <div class="col-lg-4">
+        <div class="cart-summary-box">
+          <h5 class="fw-semibold text-brown mb-3">Resumen del pedido</h5>
+
+          <div class="d-flex justify-content-between mb-2 small">
+            <span class="text-olive">Subtotal (<%= @cart_items.sum(:quantity) %> artículos)</span>
+            <span class="fw-semibold"><%= format_cop(@subtotal) %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 small">
+            <span class="text-olive">Envío</span>
+            <span class="text-success fw-semibold">Se calcula en el checkout</span>
+          </div>
+
+          <hr class="border-sand my-3">
+
+          <div class="d-flex justify-content-between mb-4">
+            <span class="fw-bold text-brown">Total</span>
+            <span class="fw-bold text-gold fs-5"><%= format_cop(@subtotal) %> COP</span>
+          </div>
+
+          <%= link_to new_checkout_path, class: 'btn btn-gold w-100 btn-lg mb-3' do %>
+            <i class="bi bi-lock me-2"></i>Proceder al pago
+          <% end %>
+
+          <div class="text-center">
+            <small class="text-olive">
+              <i class="bi bi-shield-check me-1 text-gold"></i>Pago seguro con Stripe
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <div class="text-center py-5">
+      <i class="bi bi-bag-x fs-1 text-gold opacity-50 d-block mb-3"></i>
+      <h4 class="text-brown">Tu carrito está vacío</h4>
+      <p class="text-olive mb-4">Explora nuestra colección y encuentra algo que te inspire.</p>
+      <%= link_to 'Ver productos', products_path, class: 'btn btn-gold btn-lg px-4' %>
+    </div>
+  <% end %>
+</div>

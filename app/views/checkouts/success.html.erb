@@ -1,0 +1,61 @@
+<% content_for :title, '¡Pedido confirmado!' %>
+
+<div class="container py-5 text-center" style="max-width:600px;">
+  <div class="mb-4">
+    <div class="rounded-circle bg-sand d-inline-flex align-items-center justify-content-center mb-3"
+         style="width:100px;height:100px;">
+      <i class="bi bi-check-circle-fill text-success" style="font-size:3rem;"></i>
+    </div>
+    <h1 class="h3 text-brown mb-2" style="font-family:'Playfair Display',serif;">
+      ¡Gracias por tu compra!
+    </h1>
+    <p class="text-olive">Tu pedido fue recibido y está siendo procesado con amor.</p>
+  </div>
+
+  <% if @order %>
+    <div class="card border-sand shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="row g-3 text-start small">
+          <div class="col-6">
+            <p class="text-olive mb-1">Número de pedido</p>
+            <p class="fw-bold text-brown"><%= @order.number %></p>
+          </div>
+          <div class="col-6">
+            <p class="text-olive mb-1">Estado</p>
+            <span class="badge <%= @order.status_badge_class %>"><%= @order.status_label %></span>
+          </div>
+          <div class="col-6">
+            <p class="text-olive mb-1">Email de confirmación</p>
+            <p class="fw-semibold text-brown"><%= @order.contact_email %></p>
+          </div>
+          <div class="col-6">
+            <p class="text-olive mb-1">Total pagado</p>
+            <p class="fw-bold text-gold"><%= @order.formatted_total %> COP</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <%= link_to "Ver detalle del pedido", order_path(@order.secure_token),
+                  class: 'btn btn-outline-gold' %>
+      <%= link_to "Seguir comprando", products_path, class: 'btn btn-gold' %>
+    </div>
+
+    <% unless user_signed_in? %>
+      <div class="mt-4 p-3 bg-cream rounded-3 border border-sand">
+        <p class="small text-brown mb-1 fw-semibold">
+          ¿Quieres guardar tu historial de compras?
+        </p>
+        <p class="small text-olive mb-2">
+          Crea una cuenta con el mismo email y podrás ver todos tus pedidos.
+        </p>
+        <%= link_to 'Crear cuenta gratuita', new_user_registration_path,
+                    class: 'btn btn-sm btn-outline-gold' %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="text-olive">Revisa tu email para los detalles del pedido.</p>
+    <%= link_to 'Ir al inicio', root_path, class: 'btn btn-gold' %>
+  <% end %>
+</div>

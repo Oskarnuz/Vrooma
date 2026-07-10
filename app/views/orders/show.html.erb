@@ -1,0 +1,93 @@
+<% content_for :title, "Pedido #{@order.number}" %>
+
+<div class="container py-5" style="max-width:750px;">
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 text-brown mb-1" style="font-family:'Playfair Display',serif;">
+        Pedido <%= @order.number %>
+      </h1>
+      <small class="text-olive">Realizado el <%= @order.created_at.strftime('%d/%m/%Y a las %H:%M') %></small>
+    </div>
+    <span class="badge fs-6 <%= @order.status_badge_class %>">
+      <%= @order.status_label %>
+    </span>
+  </div>
+
+  <!-- Order items -->
+  <div class="card border-sand shadow-sm mb-4">
+    <div class="card-header bg-cream border-sand">
+      <h6 class="mb-0 text-brown fw-semibold">Productos</h6>
+    </div>
+    <div class="card-body p-0">
+      <% @order.order_items.includes(:product).each do |item| %>
+        <div class="d-flex gap-3 align-items-center p-3 border-bottom border-sand last-child-no-border">
+          <div class="rounded-2 overflow-hidden flex-shrink-0 bg-sand" style="width:60px;height:60px;">
+            <% if item.product.images.attached? %>
+              <%= image_tag url_for(item.product.images.first),
+                            alt: item.product.name,
+                            style: 'width:60px;height:60px;object-fit:cover;' %>
+            <% else %>
+              <div class="d-flex align-items-center justify-content-center h-100">
+                <i class="bi bi-image text-muted opacity-25"></i>
+              </div>
+            <% end %>
+          </div>
+          <div class="flex-grow-1">
+            <p class="fw-semibold text-brown mb-0 small"><%= item.product.name %></p>
+            <% if item.variant_name.present? %>
+              <small class="text-olive"><%= item.variant_name %></small>
+            <% end %>
+            <small class="text-olive">Cant: <%= item.quantity %></small>
+          </div>
+          <div class="text-end">
+            <p class="fw-bold text-brown mb-0 small"><%= item.formatted_subtotal %> COP</p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <div class="card-footer bg-cream border-sand">
+      <div class="d-flex justify-content-between fw-bold text-brown">
+        <span>Total</span>
+        <span class="text-gold"><%= @order.formatted_total %> COP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipping info -->
+  <div class="card border-sand shadow-sm mb-4">
+    <div class="card-header bg-cream border-sand">
+      <h6 class="mb-0 text-brown fw-semibold">Dirección de envío</h6>
+    </div>
+    <div class="card-body small text-olive">
+      <p class="mb-1 fw-semibold text-brown">
+        <%= @order.shipping_first_name %> <%= @order.shipping_last_name %>
+      </p>
+      <p class="mb-1"><%= @order.shipping_address %></p>
+      <p class="mb-1"><%= @order.shipping_city %>, <%= @order.shipping_state %></p>
+      <p class="mb-0"><%= @order.shipping_country %></p>
+    </div>
+  </div>
+
+  <!-- Tracking -->
+  <% if @order.tracking_number.present? %>
+    <div class="card border-sand shadow-sm mb-4">
+      <div class="card-body small">
+        <p class="mb-1 fw-semibold text-brown">
+          <i class="bi bi-truck me-2 text-gold"></i>Información de envío
+        </p>
+        <p class="mb-0 text-olive">N° de guía: <strong><%= @order.tracking_number %></strong></p>
+        <% if @order.tracking_url.present? %>
+          <%= link_to 'Rastrear envío →', @order.tracking_url, target: '_blank',
+                      class: 'btn btn-sm btn-outline-gold mt-2' %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="d-flex gap-3 flex-wrap">
+    <%= link_to 'Seguir comprando', products_path, class: 'btn btn-gold' %>
+    <% if user_signed_in? %>
+      <%= link_to 'Mis pedidos', account_orders_path, class: 'btn btn-outline-gold' %>
+    <% end %>
+  </div>
+</div>

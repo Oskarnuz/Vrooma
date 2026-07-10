@@ -1,0 +1,134 @@
+<% content_for :title, 'Inicio' %>
+
+<!-- Hero -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <p class="text-gold fw-semibold text-uppercase small letter-spacing-wide mb-2">
+          ✦ Tejido con intención
+        </p>
+        <h1 class="hero-title mb-3">
+          Crea santuarios<br>
+          <em>que cuenten tu historia</em>
+        </h1>
+        <p class="hero-subtitle mb-4">
+          Texturas orgánicas y detalles artesanales para un hogar con esencia propia.
+          Cada pieza, un refugio.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <%= link_to 'Descubrir la magia', products_path, class: 'btn btn-gold btn-lg px-4' %>
+          <% if @categories.any? %>
+            <%= link_to @categories.first.name, products_path(category_id: @categories.first.id),
+                        class: 'btn btn-outline-gold btn-lg px-4' %>
+          <% end %>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center d-none d-lg-block">
+        <%= image_tag 'vrooma_logo.jpg', alt: 'Vrooma', class: 'hero-logo' %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories strip -->
+<% if @categories.any? %>
+<section class="py-4 bg-sand">
+  <div class="container">
+    <div class="d-flex gap-3 flex-wrap justify-content-center">
+      <%= link_to 'Todos', products_path, class: 'btn btn-sm btn-gold rounded-pill px-3' %>
+      <% @categories.each do |cat| %>
+        <%= link_to cat.name, products_path(category_id: cat.id),
+                    class: 'btn btn-sm btn-outline-gold rounded-pill px-3' %>
+      <% end %>
+    </div>
+  </div>
+</section>
+<% end %>
+
+<!-- Featured products -->
+<% if @featured_products.any? %>
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title mb-5">Productos Destacados</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+      <% @featured_products.each do |product| %>
+        <div class="col">
+          <%= link_to product_path(product.slug), class: 'product-card h-100' do %>
+            <div class="product-img-wrapper">
+              <% if product.images.attached? %>
+                <%= image_tag url_for(product.images.first),
+                              alt: product.name, loading: 'lazy' %>
+              <% else %>
+                <div class="d-flex align-items-center justify-content-center h-100">
+                  <i class="bi bi-image text-muted fs-1 opacity-25"></i>
+                </div>
+              <% end %>
+            </div>
+            <div class="p-3">
+              <p class="product-name mb-1"><%= product.name %></p>
+              <p class="product-price mb-0"><%= product.formatted_price %> COP</p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div class="text-center mt-4">
+      <%= link_to 'Ver todos los productos →', products_path, class: 'btn btn-outline-gold px-4' %>
+    </div>
+  </div>
+</section>
+<% end %>
+
+<!-- Value proposition -->
+<section class="py-5 bg-cream border-top border-sand">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="value-prop-icon"><i class="bi bi-truck text-gold"></i></div>
+        <h5 class="fw-semibold text-brown">Envío a todo Colombia</h5>
+        <p class="small text-olive mb-0">Hacemos envíos a todas las ciudades del país.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="value-prop-icon"><i class="bi bi-shield-check text-gold"></i></div>
+        <h5 class="fw-semibold text-brown">Pago seguro</h5>
+        <p class="small text-olive mb-0">Tus datos están protegidos con cifrado SSL y Stripe.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="value-prop-icon"><i class="bi bi-arrow-return-left text-gold"></i></div>
+        <h5 class="fw-semibold text-brown">Fácil devolución</h5>
+        <p class="small text-olive mb-0">¿No quedaste satisfecho? Te ayudamos sin problemas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- New arrivals -->
+<% if @new_arrivals.any? %>
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title mb-5">Nuevos Ingresos</h2>
+    <div class="row row-cols-2 row-cols-md-4 g-4">
+      <% @new_arrivals.each do |product| %>
+        <div class="col">
+          <%= link_to product_path(product.slug), class: 'product-card h-100' do %>
+            <div class="product-img-wrapper">
+              <% if product.images.attached? %>
+                <%= image_tag url_for(product.images.first), alt: product.name, loading: 'lazy' %>
+              <% else %>
+                <div class="d-flex align-items-center justify-content-center h-100">
+                  <i class="bi bi-image text-muted fs-1 opacity-25"></i>
+                </div>
+              <% end %>
+            </div>
+            <div class="p-3">
+              <p class="product-name mb-1"><%= product.name %></p>
+              <p class="product-price mb-0"><%= product.formatted_price %> COP</p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+<% end %>

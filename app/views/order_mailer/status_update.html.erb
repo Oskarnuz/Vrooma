@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; background: #F5F0E8; padding: 20px; }
+    .container { max-width: 560px; margin: 0 auto; background: #FDFAF5; border-radius: 12px; overflow: hidden; }
+    .header { background: #5A4A3A; padding: 24px; text-align: center; }
+    .header h1 { font-family: Georgia, serif; font-style: italic; color: #C9A876; font-size: 1.8rem; margin: 0; }
+    .body { padding: 28px; }
+    h2 { color: #5A4A3A; }
+    p { color: #7A7A5A; line-height: 1.6; }
+    .btn { display: inline-block; background: #C9A876; color: white; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+    .footer { background: #5A4A3A; padding: 16px; text-align: center; color: rgba(255,255,255,0.6); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header"><h1>Vrooma</h1></div>
+    <div class="body">
+      <% if @order.shipped? %>
+        <h2>🚚 Tu pedido está en camino</h2>
+        <p>Hola <%= @order.contact_name %>, tu pedido <strong><%= @order.number %></strong> fue enviado.</p>
+        <% if @order.tracking_number.present? %>
+          <p>
+            <strong>Número de guía:</strong> <%= @order.tracking_number %><br>
+            <% if @order.tracking_url.present? %>
+              <a href="<%= @order.tracking_url %>" style="color:#C9A876;">Rastrear mi envío →</a>
+            <% end %>
+          </p>
+        <% end %>
+      <% elsif @order.delivered? %>
+        <h2>✅ Pedido entregado</h2>
+        <p>Hola <%= @order.contact_name %>, tu pedido <strong><%= @order.number %></strong> fue marcado como entregado. ¡Esperamos que lo disfrutes!</p>
+      <% end %>
+      <div style="text-align:center; margin:20px 0;">
+        <a href="<%= order_url(@order.secure_token, host: ENV.fetch('APP_HOST', 'localhost:3000')) %>" class="btn">
+          Ver mi pedido
+        </a>
+      </div>
+    </div>
+    <div class="footer">© <%= Time.current.year %> Vrooma — Hecho con 🌿 en Colombia</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<% content_for :title, 'Mis Pedidos' %>
+
+<div class="container py-5" style="max-width:800px;">
+  <h1 class="h3 text-brown mb-4" style="font-family:'Playfair Display',serif;">Mis Pedidos</h1>
+
+  <% if @orders.any? %>
+    <div class="card border-sand shadow-sm">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-cream"><tr class="small text-olive">
+          <th class="ps-3">Número</th><th>Productos</th><th>Total</th><th>Estado</th><th>Fecha</th><th></th>
+        </tr></thead>
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td class="ps-3 small fw-semibold text-brown"><%= order.number %></td>
+              <td class="small text-olive"><%= order.order_items.count %> artículo(s)</td>
+              <td class="small fw-semibold"><%= order.formatted_total %> COP</td>
+              <td><span class="badge <%= order.status_badge_class %>"><%= order.status_label %></span></td>
+              <td class="small text-olive"><%= order.created_at.strftime('%d/%m/%Y') %></td>
+              <td><%= link_to 'Ver detalle', order_path(order.secure_token), class: 'btn btn-sm btn-outline-gold' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if @pagy.pages > 1 %>
+      <div class="mt-4 d-flex justify-content-center"><%== pagy_bootstrap_nav(@pagy) %></div>
+    <% end %>
+  <% else %>
+    <div class="text-center py-5">
+      <i class="bi bi-bag-x fs-1 text-gold opacity-50 d-block mb-3"></i>
+      <p class="text-olive">Aún no tienes pedidos.</p>
+      <%= link_to 'Ir a la tienda', products_path, class: 'btn btn-gold' %>
+    </div>
+  <% end %>
+</div>

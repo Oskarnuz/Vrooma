@@ -1,0 +1,132 @@
+<% content_for :title, "Pedido #{@order.number}" %>
+<% content_for :page_title, "Pedido #{@order.number}" %>
+
+<div class="mb-4">
+  <%= link_to admin_orders_path, class: 'btn btn-outline-secondary btn-sm' do %>
+    <i class="bi bi-arrow-left me-1"></i> Volver a pedidos
+  <% end %>
+</div>
+
+<div class="row g-4">
+  <!-- Left: order details -->
+  <div class="col-lg-8">
+    <!-- Items -->
+    <div class="card border-sand shadow-sm mb-4">
+      <div class="card-header bg-cream border-sand">
+        <h6 class="mb-0 fw-semibold text-brown">Productos del pedido</h6>
+      </div>
+      <div class="card-body p-0">
+        <% @order_items.each do |item| %>
+          <div class="d-flex gap-3 align-items-center p-3 border-bottom border-sand">
+            <div class="rounded-2 overflow-hidden flex-shrink-0 bg-sand" style="width:55px;height:55px;">
+              <% if item.product.images.attached? %>
+                <%= image_tag url_for(item.product.images.first),
+                              style: 'width:55px;height:55px;object-fit:cover;', alt: '' %>
+              <% else %>
+                <div class="d-flex align-items-center justify-content-center h-100">
+                  <i class="bi bi-image text-muted opacity-25"></i>
+                </div>
+              <% end %>
+            </div>
+            <div class="flex-grow-1">
+              <p class="fw-semibold text-brown mb-0 small"><%= item.product.name %></p>
+              <% if item.variant_name.present? %>
+                <small class="text-olive"><%= item.variant_name %></small>
+              <% end %>
+              <small class="text-olive">Cant: <%= item.quantity %> × <%= format_cop(item.unit_price) %></small>
+            </div>
+            <p class="fw-bold text-brown mb-0 small"><%= item.formatted_subtotal %></p>
+          </div>
+        <% end %>
+        <div class="p-3 d-flex justify-content-between fw-bold text-brown">
+          <span>Total</span>
+          <span class="text-gold"><%= @order.formatted_total %> COP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shipping -->
+    <div class="card border-sand shadow-sm mb-4">
+      <div class="card-header bg-cream border-sand">
+        <h6 class="mb-0 fw-semibold text-brown">Dirección de envío</h6>
+      </div>
+      <div class="card-body small text-olive">
+        <p class="mb-1 fw-semibold text-brown">
+          <%= @order.shipping_first_name %> <%= @order.shipping_last_name %>
+        </p>
+        <p class="mb-1"><i class="bi bi-telephone me-1"></i><%= @order.shipping_phone %></p>
+        <p class="mb-1"><i class="bi bi-geo-alt me-1"></i><%= @order.shipping_address %></p>
+        <p class="mb-0"><%= @order.shipping_city %>, <%= @order.shipping_state %>, <%= @order.shipping_country %></p>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <% if @order.notes.present? %>
+      <div class="card border-sand shadow-sm mb-4">
+        <div class="card-header bg-cream border-sand">
+          <h6 class="mb-0 fw-semibold text-brown">Notas del cliente</h6>
+        </div>
+        <div class="card-body small text-olive">
+          <%= @order.notes %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Right: actions -->
+  <div class="col-lg-4">
+    <!-- Status update -->
+    <div class="card border-sand shadow-sm mb-4">
+      <div class="card-header bg-cream border-sand">
+        <h6 class="mb-0 fw-semibold text-brown">Estado del pedido</h6>
+      </div>
+      <div class="card-body">
+        <div class="mb-2">
+          <span class="badge fs-6 <%= @order.status_badge_class %>"><%= @order.status_label %></span>
+        </div>
+        <%= form_with model: [:admin, @order], method: :patch, local: true do |f| %>
+          <div class="mb-3">
+            <%= f.label :status, 'Cambiar estado', class: 'form-label small fw-semibold text-brown' %>
+            <%= f.select :status,
+                         [['Pendiente', 'pending'], ['Pagado', 'paid'],
+                          ['En preparación', 'processing'], ['Enviado', 'shipped'],
+                          ['Entregado', 'delivered'], ['Cancelado', 'cancelled']],
+                         { selected: @order.status },
+                         { class: 'form-select form-select-sm' } %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :tracking_number, 'N° de guía', class: 'form-label small fw-semibold text-brown' %>
+            <%= f.text_field :tracking_number, value: @order.tracking_number,
+                             class: 'form-control form-control-sm', placeholder: 'Ej: TCC123456' %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :tracking_url, 'URL de seguimiento', class: 'form-label small fw-semibold text-brown' %>
+            <%= f.url_field :tracking_url, value: @order.tracking_url,
+                            class: 'form-control form-control-sm', placeholder: 'https://...' %>
+          </div>
+          <%= f.submit 'Actualizar', class: 'btn btn-gold btn-sm w-100' %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Customer info -->
+    <div class="card border-sand shadow-sm">
+      <div class="card-header bg-cream border-sand">
+        <h6 class="mb-0 fw-semibold text-brown">Cliente</h6>
+      </div>
+      <div class="card-body small">
+        <p class="fw-semibold text-brown mb-1"><%= @order.contact_name %></p>
+        <p class="text-olive mb-1"><i class="bi bi-envelope me-1"></i><%= @order.contact_email %></p>
+        <% if @order.shipping_phone.present? %>
+          <p class="text-olive mb-0"><i class="bi bi-whatsapp me-1"></i><%= @order.shipping_phone %></p>
+        <% end %>
+        <% if @order.user %>
+          <hr class="border-sand my-2">
+          <%= link_to "Ver perfil de usuario", admin_user_path(@order.user), class: 'btn btn-xs btn-outline-secondary btn-sm' %>
+        <% else %>
+          <span class="badge bg-sand text-olive border border-sand mt-2">Invitado</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

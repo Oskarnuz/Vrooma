@@ -1,0 +1,36 @@
+<%= form_with model: [:admin, category], local: true do |f| %>
+  <% if category.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0"><% category.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="card border-sand shadow-sm" style="max-width:600px;">
+    <div class="card-body p-4">
+      <div class="mb-3">
+        <%= f.label :name, 'Nombre *', class: 'form-label small fw-semibold text-brown' %>
+        <%= f.text_field :name, class: 'form-control', required: true %>
+      </div>
+      <div class="mb-3">
+        <%= f.label :description, 'Descripción', class: 'form-label small fw-semibold text-brown' %>
+        <%= f.text_area :description, class: 'form-control', rows: 2 %>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <%= f.label :position, 'Posición (orden)', class: 'form-label small fw-semibold text-brown' %>
+          <%= f.number_field :position, class: 'form-control', min: 0 %>
+        </div>
+        <div class="col-md-8 d-flex align-items-end pb-1">
+          <div class="form-check form-switch">
+            <%= f.check_box :active, class: 'form-check-input', role: 'switch' %>
+            <%= f.label :active, 'Categoría activa', class: 'form-check-label small fw-semibold text-brown' %>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <%= f.submit category.new_record? ? 'Crear' : 'Guardar', class: 'btn btn-gold' %>
+        <%= link_to 'Cancelar', admin_categories_path, class: 'btn btn-outline-secondary' %>
+      </div>
+    </div>
+  </div>
+<% end %>

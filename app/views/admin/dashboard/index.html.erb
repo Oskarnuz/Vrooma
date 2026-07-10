@@ -1,0 +1,93 @@
+<% content_for :title, 'Dashboard' %>
+<% content_for :page_title, 'Dashboard' %>
+
+<!-- Stats row -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label mb-1">Ventas hoy</p>
+          <p class="stat-value mb-0"><%= format_cop(@revenue_today) %></p>
+        </div>
+        <i class="bi bi-currency-dollar stat-icon text-gold"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label mb-1">Pedidos hoy</p>
+          <p class="stat-value mb-0"><%= @orders_today %></p>
+        </div>
+        <i class="bi bi-receipt stat-icon text-gold"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label mb-1">Por procesar</p>
+          <p class="stat-value mb-0"><%= @pending_orders %></p>
+        </div>
+        <i class="bi bi-hourglass-split stat-icon text-gold"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label mb-1">Stock bajo</p>
+          <p class="stat-value mb-0"><%= @low_stock %></p>
+        </div>
+        <i class="bi bi-exclamation-triangle stat-icon text-danger"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent orders -->
+<div class="card border-sand shadow-sm">
+  <div class="card-header bg-cream border-sand d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-semibold text-brown">Pedidos recientes</h6>
+    <%= link_to 'Ver todos →', admin_orders_path, class: 'btn btn-sm btn-outline-gold' %>
+  </div>
+  <div class="card-body p-0">
+    <% if @recent_orders.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="bg-cream">
+            <tr class="small text-olive">
+              <th class="ps-3">Pedido</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_orders.each do |order| %>
+              <tr>
+                <td class="ps-3 fw-semibold text-brown small"><%= order.number %></td>
+                <td class="small text-olive"><%= order.contact_name %></td>
+                <td class="small fw-semibold"><%= order.formatted_total %></td>
+                <td><span class="badge <%= order.status_badge_class %>"><%= order.status_label %></span></td>
+                <td class="small text-olive"><%= order.created_at.strftime('%d/%m %H:%M') %></td>
+                <td><%= link_to 'Ver', admin_order_path(order), class: 'btn btn-xs btn-outline-gold btn-sm' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-5 text-olive">
+        <i class="bi bi-receipt fs-2 opacity-25 d-block mb-2"></i>
+        Aún no hay pedidos.
+      </div>
+    <% end %>
+  </div>
+</div>

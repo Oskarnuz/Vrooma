@@ -1,0 +1,10 @@
+<% content_for :title, 'Nuevo Producto' %>
+<% content_for :page_title, 'Nuevo Producto' %>
+
+<div class="mb-4">
+  <%= link_to admin_products_path, class: 'btn btn-outline-secondary btn-sm' do %>
+    <i class="bi bi-arrow-left me-1"></i> Volver a productos
+  <% end %>
+</div>
+
+<%= render 'form', product: @product %>
