@@ -37,7 +37,7 @@ gem 'friendly_id', '~> 5.5'
 gem 'aws-sdk-s3', require: false
 
 # Utils
-gem 'bcrypt', '~> 3.1.7'
+gem 'bcrypt', '~> 3.1.22'
 gem 'dotenv-rails'
 gem 'faker'
 gem 'annotate'
